@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:localfixers/models/chat_models.dart';
+import 'package:localfixers/provider/chat_provider.dart';
+import 'package:localfixers/screens/chat/chat_list_screen.dart';
 import 'package:localfixers/screens/home_screens.dart';
 import 'package:localfixers/screens/seller/seller_bookings_screen.dart';
+import 'package:provider/provider.dart';
 
 class SellerBottomBar extends StatefulWidget {
   const SellerBottomBar({super.key});
@@ -15,10 +19,13 @@ class _SellerBottomBarState extends State<SellerBottomBar> {
   final List<Widget> _screens = const [
     HomeScreens(),
     SellerBookingsScreen(),
+    ChatListScreen(role: ChatRole.seller),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final unreadCount = context.watch<ChatProvider>().totalUnreadFor(ChatRole.seller);
+
     return Scaffold(
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
@@ -37,20 +44,24 @@ class _SellerBottomBarState extends State<SellerBottomBar> {
             });
           }
         },
-        items: const [
-          BottomNavigationBarItem(
+        items: [
+          const BottomNavigationBarItem(
             icon: Icon(Icons.storefront_outlined),
             label: 'Services',
           ),
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
             icon: Icon(Icons.calendar_today),
             label: 'Bookings',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_outline),
+            icon: Badge(
+              isLabelVisible: unreadCount > 0,
+              label: Text('$unreadCount'),
+              child: const Icon(Icons.chat_bubble_outline),
+            ),
             label: 'Chat',
           ),
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),
             label: 'Profile',
           ),

@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:localfixers/screens/widget/buyer_bottom_bar.dart';
 import 'package:localfixers/screens/widget/seller_bottom_bar.dart';
 import 'package:localfixers/services/auth.dart';
+import 'package:localfixers/services/session_manager.dart';
 import 'package:localfixers/widget/auth_button.dart';
 import 'package:localfixers/widget/tab_switcher.dart';
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  final bool sessionExpired;
+
+  const AuthScreen({
+    super.key,
+    this.sessionExpired = false,
+  });
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -19,11 +25,30 @@ class _AuthScreenState extends State<AuthScreen> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _auth = Auth();
+  final _sessionManager = SessionManager();
   bool _isLogin = true;
   bool _ischecked = false;
   bool _isLoading = false;
   bool _obscureText = true;
   int? _selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.sessionExpired) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'You were signed out after 7 days of inactivity. Please sign in again.',
+              ),
+            ),
+          );
+        }
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -37,7 +62,6 @@ class _AuthScreenState extends State<AuthScreen> {
   void _changeAuthMode () {
     setState(() {
       _isLogin = !_isLogin;
-      _ischecked = !_ischecked;
     });
   }
 
@@ -66,6 +90,10 @@ class _AuthScreenState extends State<AuthScreen> {
 
           if (user != null) {
             final role = await _auth.getUserRole(user.uid);
+            await _sessionManager.saveSession(
+              keepSignedIn: _ischecked,
+              role: role,
+            );
 
             if (mounted) {
               if (role == Auth.roleBuyer) {
@@ -86,12 +114,18 @@ class _AuthScreenState extends State<AuthScreen> {
             }
           }
         } else {
+          final selectedRole =
+              _selectedIndex == 0 ? Auth.roleBuyer : Auth.roleSeller;
           await _auth.signUP(
             email: email,
             fullName: name,
             phoneNumber: phone,
             password: password,
-            userRole: _selectedIndex == 0 ? Auth.roleBuyer : Auth.roleSeller,
+            userRole: selectedRole,
+          );
+          await _sessionManager.saveSession(
+            keepSignedIn: false,
+            role: selectedRole,
           );
 
           if (mounted) {
@@ -362,8 +396,12 @@ class _AuthScreenState extends State<AuthScreen> {
                                 if (_isLogin) ...[
                                   CheckboxListTile(
                                     value: _ischecked, 
-                                    title: Text(
-                                      'Keep me signed in.'
+                                    title: const Text(
+                                      'Keep me signed in'
+                                    ),
+                                    subtitle: const Text(
+                                      'Stay signed in while active; expires after 7 days of inactivity',
+                                      style: TextStyle(fontSize: 12),
                                     ),
                                     onChanged: (bool? value) {
                                       setState(() {

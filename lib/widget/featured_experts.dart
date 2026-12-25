@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:localfixers/models/chat_models.dart';
+import 'package:localfixers/provider/chat_provider.dart';
 import 'package:localfixers/provider/local_services.dart';
+import 'package:localfixers/screens/chat/chat_detail_screen.dart';
 import 'package:localfixers/widget/custom_container.dart';
 import 'package:provider/provider.dart';
 
@@ -26,33 +29,63 @@ class FeaturedExperts extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      CircleAvatar(),
-                      const SizedBox(width: 10,),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Row(
                         children: [
-                          Text(
-                            experts.sellername,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold
-                            ),
-                          ),
-                          Row(
+                          CircleAvatar(),
+                          const SizedBox(width: 10,),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.star, size: 20, color: Color(0xFF005234),),
                               Text(
-                                experts.rating.toString(),
+                                experts.sellername,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold
                                 ),
                               ),
+                              Row(
+                                children: [
+                                  Icon(Icons.star, size: 20, color: Color(0xFF005234),),
+                                  Text(
+                                    experts.rating.toString(),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold
+                                    ),
+                                  ),
+                                ],
+                              )
                             ],
-                          )
+                          ),
                         ],
-                      )
+                      ),
+                      TextButton.icon(
+                        onPressed: () {
+                          final conversation =
+                              context.read<ChatProvider>().startOrGetConversation(
+                                    sellerName: experts.sellername,
+                                    serviceTitle: experts.title,
+                                    category: experts.serviceCategory,
+                                    servicePrice: experts.price,
+                                  );
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ChatDetailScreen(
+                                conversationId: conversation.id,
+                                viewerRole: ChatRole.buyer,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.chat_bubble_outline, size: 17),
+                        label: const Text('Message'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF00174A),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 10,),

@@ -31,7 +31,7 @@ class ServiceListingDetailScreen extends StatelessWidget {
           )
         ],
       ),
-      bottomNavigationBar: BottomNavigation(),
+      bottomNavigationBar: BottomNavigation(service: services),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(

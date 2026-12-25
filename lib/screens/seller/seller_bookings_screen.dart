@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:localfixers/models/booking_item.dart';
+import 'package:localfixers/models/chat_models.dart';
+import 'package:localfixers/provider/chat_provider.dart';
+import 'package:localfixers/screens/chat/chat_detail_screen.dart';
 import 'package:localfixers/widget/booking_card_widgets.dart';
+import 'package:provider/provider.dart';
 
 class SellerBookingsScreen extends StatefulWidget {
   const SellerBookingsScreen({super.key});
@@ -202,6 +206,44 @@ class _SellerBookingsScreenState extends State<SellerBookingsScreen> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 46,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    final chatProvider = context.read<ChatProvider>();
+                    Navigator.pop(ctx);
+                    final conversation = chatProvider.startOrGetConversation(
+                      buyerName: job.counterpartyName,
+                      sellerName: 'Julian Vance',
+                      serviceTitle: job.serviceTitle,
+                      category: job.category,
+                      bookingId: job.id,
+                      bookingStatusLabel: job.status.label,
+                      servicePrice: job.price,
+                    );
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ChatDetailScreen(
+                          conversationId: conversation.id,
+                          viewerRole: ChatRole.seller,
+                        ),
+                      ),
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: BookingColors.navy,
+                    side: const BorderSide(color: BookingColors.navy),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                  label: Text('Message ${job.counterpartyName}'),
+                ),
               ),
             ],
           ),

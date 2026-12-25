@@ -1,13 +1,20 @@
-//import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:localfixers/models/chat_models.dart';
 import 'package:localfixers/navigation/handle_booking.dart';
+import 'package:localfixers/provider/chat_provider.dart';
+import 'package:localfixers/provider/services.dart';
+import 'package:localfixers/screens/chat/chat_detail_screen.dart';
+import 'package:provider/provider.dart';
 
 class BottomNavigation extends StatelessWidget {
+  final Services? service;
 
-  const BottomNavigation({super.key});
+  const BottomNavigation({super.key, this.service});
 
   @override
   Widget build(BuildContext context) {
+    final sellerFirstName = service?.sellername.split(' ').first ?? 'Seller';
+
     return BottomAppBar(
       color: Colors.white,
       child: Row(
@@ -24,14 +31,31 @@ class BottomNavigation extends StatelessWidget {
               ),
               child: ElevatedButton(
                 onPressed: () {
-                  //FirebaseAuth.instance.signOut();
+                  final target = service;
+                  if (target == null) return;
+                  final conversation =
+                      context.read<ChatProvider>().startOrGetConversation(
+                            sellerName: target.sellername,
+                            serviceTitle: target.title,
+                            category: target.serviceCategory,
+                            servicePrice: target.price,
+                          );
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChatDetailScreen(
+                        conversationId: conversation.id,
+                        viewerRole: ChatRole.buyer,
+                      ),
+                    ),
+                  );
                 }, 
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white, 
                   elevation: 0,           
                 ),
                 child: Text(
-                  'Contact Alex',
+                  'Contact $sellerFirstName',
                   style: TextStyle(
                     fontSize: 20,
                     color: Color(0xFF001A41),

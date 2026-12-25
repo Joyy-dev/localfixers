@@ -1,8 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:localfixers/firebase_options.dart';
+import 'package:localfixers/provider/chat_provider.dart';
 import 'package:localfixers/provider/local_services.dart';
-import 'package:localfixers/screens/home_screens.dart';
+import 'package:localfixers/screens/auth_gate.dart';
 import 'package:provider/provider.dart';
 
 void main() async {
@@ -24,10 +25,15 @@ class MyApp extends StatelessWidget {
           create: (context) {
             return LocalServices();
           },
-        )
+        ),
+        ChangeNotifierProvider(
+          create: (context) {
+            return ChatProvider();
+          },
+        ),
       ],
       child: MaterialApp(
-        home: HomeScreens(),
+        home: const AuthGate(),
         color: Color(0xFFEEF0FF),
         debugShowCheckedModeBanner: false,
         theme: ThemeData(

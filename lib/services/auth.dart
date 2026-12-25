@@ -1,5 +1,16 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:localfixers/services/session_manager.dart';
+
+class SessionRestoreResult {
+  final String? role;
+  final bool expiredByInactivity;
+
+  const SessionRestoreResult({
+    this.role,
+    this.expiredByInactivity = false,
+  });
+}
 
 class Auth {
   static const String roleBuyer = 'Purchase A Service';
@@ -7,6 +18,10 @@ class Auth {
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final SessionManager _sessionManager;
+
+  Auth({SessionManager? sessionManager})
+      : _sessionManager = sessionManager ?? SessionManager();
 
   Future<UserCredential?> signUP({
     required String email,
@@ -66,7 +81,31 @@ class Auth {
   }
 
   Future<void> signOut() async {
+    await _sessionManager.clearSession();
     await _auth.signOut();
+  }
+
+  Future<SessionRestoreResult> restoreActiveSession() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      return const SessionRestoreResult();
+    }
+
+    final isValid = await _sessionManager.isSessionValid();
+    if (!isValid) {
+      final expired = await _sessionManager.didExpireDueToInactivity();
+      await signOut();
+      return SessionRestoreResult(expiredByInactivity: expired);
+    }
+
+    await _sessionManager.recordActivity();
+    try {
+      final role = await getUserRole(user.uid);
+      return SessionRestoreResult(role: role);
+    } catch (_) {
+      final cachedRole = await _sessionManager.getCachedRole();
+      return SessionRestoreResult(role: cachedRole);
+    }
   }
 
   Future<String?> getUserRole(String uid) async {
