@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:localfixers/screens/home_screens.dart';
 import 'package:localfixers/screens/widget/buyer_bottom_bar.dart';
+import 'package:localfixers/screens/widget/seller_bottom_bar.dart';
 import 'package:localfixers/services/auth.dart';
 import 'package:localfixers/widget/auth_button.dart';
 import 'package:localfixers/widget/tab_switcher.dart';
@@ -45,10 +45,14 @@ class _AuthScreenState extends State<AuthScreen> {
     if (_formKey.currentState!.validate()) {
       final name = _nameController.text.trim();
       final email = _emailController.text.trim();
+      final phone = _phoneController.text.trim();
       final password = _passwordController.text.trim();
 
       if (!_isLogin && _selectedIndex == null) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please select a role')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please select a role')),
+        );
+        return;
       }
 
       setState(() {
@@ -64,47 +68,58 @@ class _AuthScreenState extends State<AuthScreen> {
             final role = await _auth.getUserRole(user.uid);
 
             if (mounted) {
-              if (role == 'Purchase A Service') {
+              if (role == Auth.roleBuyer) {
                 Navigator.pushReplacement(
-                  context, 
-                  MaterialPageRoute(builder: (_) => BuyerBottomBar())
+                  context,
+                  MaterialPageRoute(builder: (_) => BuyerBottomBar()),
                 );
-              } else if (role == 'Sell a Service') {
+              } else if (role == Auth.roleSeller) {
                 Navigator.pushReplacement(
-                  context, 
-                  MaterialPageRoute(builder: (_) => HomeScreens())
+                  context,
+                  MaterialPageRoute(builder: (_) => const SellerBottomBar()),
                 );
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('User role not found')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('User role not found')),
+                );
               }
             }
           }
         } else {
-          await _auth.signUP(email: email, fullName: name, password: password, userRole: _selectedIndex == 0 ? 'Purchase A Service' : 'Sell a service');
-        
-        if (mounted) {
+          await _auth.signUP(
+            email: email,
+            fullName: name,
+            phoneNumber: phone,
+            password: password,
+            userRole: _selectedIndex == 0 ? Auth.roleBuyer : Auth.roleSeller,
+          );
 
+          if (mounted) {
             if (_selectedIndex == 0) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => BuyerBottomBar())
-            );
-          } else if (_selectedIndex == 1) {
               Navigator.pushReplacement(
-                context, 
-                MaterialPageRoute(builder: (_) => HomeScreens())
+                context,
+                MaterialPageRoute(builder: (_) => BuyerBottomBar()),
+              );
+            } else if (_selectedIndex == 1) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const SellerBottomBar()),
               );
             }
           }
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceAll('Exception:', ''))));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(e.toString().replaceAll('Exception:', '').trim())),
+          );
         }
       } finally {
-        setState(() {
-          _isLoading = false;
-        });
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
       }
     }
   }

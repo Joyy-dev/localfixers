@@ -2,30 +2,49 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class Auth {
+  static const String roleBuyer = 'Purchase A Service';
+  static const String roleSeller = 'Sell a Service';
+
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  Future<UserCredential?> signUP ({required String email, required String fullName, required String password, required String userRole}) async {
+  Future<UserCredential?> signUP({
+    required String email,
+    required String fullName,
+    required String phoneNumber,
+    required String password,
+    required String userRole,
+  }) async {
     try {
-      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(email: email, password: password);
+      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
       if (userCredential.user != null) {
-        await _firestore.collection('users').doc(userCredential.user!.uid).set({
-          'uid': userCredential.user!.uid,
-          'fullName': fullName,
-          'email': email,
-          'role': userRole,
-          'createdAt': FieldValue.serverTimestamp()
-        });
+        try {
+          await _firestore.collection('users').doc(userCredential.user!.uid).set({
+            'uid': userCredential.user!.uid,
+            'fullName': fullName,
+            'email': email,
+            'phoneNumber': phoneNumber,
+            'role': userRole,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+        } catch (e) {
+          // Clean up the newly created Auth user if writing the Firestore profile fails.
+          await userCredential.user!.delete();
+          rethrow;
+        }
       }
       return userCredential;
     } on FirebaseAuthException catch (e) {
       if (e.code == 'weak-password') {
-        throw Exception('The password provide is to weak');
+        throw Exception('The password provided is too weak.');
       } else if (e.code == 'email-already-in-use') {
         throw Exception('The account already exists for that email.');
       }
-      throw Exception(e.message ?? 'An error occured during sign up');
+      throw Exception(e.message ?? 'An error occurred during sign up.');
     } catch (e) {
       throw Exception(e.toString());
     }
@@ -36,11 +55,11 @@ class Auth {
       return await _auth.signInWithEmailAndPassword(email: email, password: password);
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found') {
-        throw Exception('No user with this email exist');
-      } else if (e.code == 'Invalid credential') {
+        throw Exception('No user with this email exists.');
+      } else if (e.code == 'invalid-credential' || e.code == 'wrong-password') {
         throw Exception('Invalid email or password.');
-      } 
-      throw Exception(e.message ?? 'An error occured during sign in.');      
+      }
+      throw Exception(e.message ?? 'An error occurred during sign in.');
     } catch (e) {
       throw Exception(e.toString());
     }
