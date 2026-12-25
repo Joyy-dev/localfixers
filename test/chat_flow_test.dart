@@ -1,19 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:localfixers/models/chat_models.dart';
-import 'package:localfixers/provider/chat_provider.dart';
-import 'package:localfixers/provider/local_services.dart';
-import 'package:localfixers/screens/service_listing_detail_screen.dart';
-import 'package:localfixers/screens/widget/buyer_bottom_bar.dart';
-import 'package:localfixers/screens/widget/seller_bottom_bar.dart';
-import 'package:provider/provider.dart';
+import 'package:localfixers/app/app_providers.dart';
+import 'package:localfixers/app/navigation/buyer_shell.dart';
+import 'package:localfixers/app/navigation/seller_shell.dart';
+import 'package:localfixers/features/chat/domain/entities/conversation.dart';
+import 'package:localfixers/features/chat/presentation/controllers/chat_controller.dart';
+import 'package:localfixers/features/marketplace/presentation/pages/service_details_page.dart';
 
 Widget _wrapWithProviders(Widget child) {
-  return MultiProvider(
-    providers: [
-      ChangeNotifierProvider(create: (_) => LocalServices()),
-      ChangeNotifierProvider(create: (_) => ChatProvider()),
-    ],
+  return AppProviders.wrap(
     child: MaterialApp(home: child),
   );
 }
@@ -21,10 +16,10 @@ Widget _wrapWithProviders(Widget child) {
 void main() {
   testWidgets('Buyer can open Chat tab and start a conversation with a seller',
       (WidgetTester tester) async {
-    await tester.pumpWidget(_wrapWithProviders(const BuyerBottomBar()));
+    await tester.pumpWidget(_wrapWithProviders(const BuyerShell()));
     await tester.pumpAndSettle();
 
-    // Tap the Chat tab in BuyerBottomBar.
+    // Tap the Chat tab in BuyerShell.
     await tester.tap(find.text('Chat'));
     await tester.pumpAndSettle();
 
@@ -61,10 +56,10 @@ void main() {
 
   testWidgets('Seller Chat screen displays client overview and quick replies',
       (WidgetTester tester) async {
-    await tester.pumpWidget(_wrapWithProviders(const SellerBottomBar()));
+    await tester.pumpWidget(_wrapWithProviders(const SellerShell()));
     await tester.pumpAndSettle();
 
-    // Tap the Chat tab in SellerBottomBar.
+    // Tap the Chat tab in SellerShell.
     await tester.tap(find.text('Chat'));
     await tester.pumpAndSettle();
 
@@ -88,10 +83,10 @@ void main() {
     expect(find.text('I can do that time slot.'), findsAtLeastNWidgets(1));
   });
 
-  testWidgets('Buyer can start a chat from ServiceListingDetailScreen',
+  testWidgets('Buyer can start a chat from ServiceDetailsPage',
       (WidgetTester tester) async {
     await tester.pumpWidget(
-      _wrapWithProviders(const ServiceListingDetailScreen(0)),
+      _wrapWithProviders(const ServiceDetailsPage(0)),
     );
     await tester.pumpAndSettle();
 
@@ -104,15 +99,16 @@ void main() {
     expect(find.text('Elite Home Sanctuary Package'), findsOneWidget);
   });
 
-  test('ChatProvider startOrGetConversation reuses existing buyer-seller thread',
+  test(
+      'ChatController startOrGetConversation reuses existing buyer-seller thread',
       () {
-    final provider = ChatProvider();
-    final first = provider.startOrGetConversation(
+    final controller = ChatController();
+    final first = controller.startOrGetConversation(
       sellerName: 'Tim Robbins',
       serviceTitle: 'Artisan Garden Design',
       category: 'Gardening',
     );
-    final second = provider.startOrGetConversation(
+    final second = controller.startOrGetConversation(
       sellerName: 'Tim Robbins',
       serviceTitle: 'Artisan Garden Design',
       category: 'Gardening',
@@ -120,7 +116,7 @@ void main() {
 
     expect(first.id, equals(second.id));
     expect(
-      provider.conversationsFor(ChatRole.buyer).any((c) => c.id == first.id),
+      controller.conversationsFor(ChatRole.buyer).any((c) => c.id == first.id),
       isTrue,
     );
   });
