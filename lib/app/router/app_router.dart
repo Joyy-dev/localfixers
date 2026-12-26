@@ -5,7 +5,7 @@ import 'package:localfixers/core/widgets/loading_widget.dart';
 import 'package:localfixers/features/auth/domain/enums/user_role.dart';
 import 'package:localfixers/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:localfixers/features/auth/presentation/pages/auth_page.dart';
-import 'package:localfixers/features/marketplace/presentation/pages/seller_services_page.dart';
+import 'package:localfixers/features/marketplace/presentation/pages/buyer_home_page.dart';
 import 'package:provider/provider.dart';
 
 class AppRouter {
@@ -20,7 +20,7 @@ class AppRouter {
         auth: (_) => const AuthPage(),
         buyerShell: (_) => const BuyerShell(),
         sellerShell: (_) => const SellerShell(),
-        home: (_) => const SellerServicesPage(),
+        home: (_) => const BuyerHomePage(),
       };
 }
 
@@ -34,7 +34,7 @@ class AuthGateView extends StatefulWidget {
 class _AuthGateViewState extends State<AuthGateView>
     with WidgetsBindingObserver {
   bool _isChecking = true;
-  Widget _targetScreen = const SellerServicesPage();
+  Widget _targetScreen = const BuyerHomePage();
 
   @override
   void initState() {
@@ -76,7 +76,7 @@ class _AuthGateViewState extends State<AuthGateView>
     } else if (result.expiredByInactivity) {
       nextScreen = const AuthPage(sessionExpired: true);
     } else {
-      nextScreen = const SellerServicesPage();
+      nextScreen = const BuyerHomePage();
     }
 
     setState(() {

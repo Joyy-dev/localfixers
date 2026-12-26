@@ -414,8 +414,9 @@ class _ServiceDetailBottomBar extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) =>
-                          isAuthed ? const BookingPage() : const AuthPage(),
+                      builder: (_) => isAuthed
+                          ? BookingPage(service: service)
+                          : const AuthPage(),
                     ),
                   );
                 },

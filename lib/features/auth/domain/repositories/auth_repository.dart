@@ -3,10 +3,12 @@ import 'package:localfixers/features/auth/domain/enums/user_role.dart';
 
 class SessionRestoreResult {
   final UserRole? role;
+  final AppUser? user;
   final bool expiredByInactivity;
 
   const SessionRestoreResult({
     this.role,
+    this.user,
     this.expiredByInactivity = false,
   });
 }

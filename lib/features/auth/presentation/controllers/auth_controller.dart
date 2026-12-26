@@ -100,6 +100,7 @@ class AuthController with ChangeNotifier {
 
   Future<SessionRestoreResult> restoreSession() async {
     final result = await _restoreSession();
+    _currentUser = result.user;
     _activeRole = result.role;
     notifyListeners();
     return result;

@@ -1,7 +1,7 @@
 import 'package:localfixers/features/marketplace/data/models/service_model.dart';
 
 class ServiceRemoteDatasource {
-  final List<ServiceModel> _seedServices = const [
+  static const List<ServiceModel> _seedServices = [
     ServiceModel(
       id: 'S1',
       title: 'Elite Home Sanctuary Package',
@@ -48,5 +48,15 @@ class ServiceRemoteDatasource {
     ),
   ];
 
-  List<ServiceModel> fetchServices() => List.unmodifiable(_seedServices);
+  final List<ServiceModel> _services = List.of(_seedServices);
+
+  List<ServiceModel> fetchServices() => List.unmodifiable(_services);
+
+  void addService(ServiceModel service) {
+    _services.insert(0, service);
+  }
+
+  void removeService(String serviceId) {
+    _services.removeWhere((s) => s.id == serviceId);
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:localfixers/app/theme/app_colors.dart';
 import 'package:localfixers/core/utils/currency_formatter.dart';
+import 'package:localfixers/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:localfixers/features/bookings/domain/entities/booking.dart';
 import 'package:localfixers/features/bookings/domain/enums/booking_status.dart';
 import 'package:localfixers/features/bookings/presentation/controllers/booking_controller.dart';
@@ -42,9 +43,13 @@ class _SellerBookingsPageState extends State<SellerBookingsPage> {
   }
 
   void _openClientChat(Booking job) {
+    final authUser = context.read<AuthController>().currentUser;
+    final sellerName = (authUser != null && authUser.firstName.isNotEmpty)
+        ? authUser.firstName
+        : 'Julian Vance';
     final conversation = context.read<ChatController>().startOrGetConversation(
           buyerName: job.counterpartyName,
-          sellerName: 'Julian Vance',
+          sellerName: sellerName,
           serviceTitle: job.serviceTitle,
           category: job.category,
           bookingId: job.id,

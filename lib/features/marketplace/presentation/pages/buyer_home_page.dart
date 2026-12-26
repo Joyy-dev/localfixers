@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:localfixers/app/theme/app_colors.dart';
 import 'package:localfixers/core/utils/currency_formatter.dart';
+import 'package:localfixers/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:localfixers/features/auth/presentation/pages/auth_page.dart';
 import 'package:localfixers/features/bookings/presentation/pages/booking_page.dart';
 import 'package:localfixers/features/marketplace/presentation/controllers/service_controller.dart';
 import 'package:localfixers/features/marketplace/presentation/pages/service_details_page.dart';
@@ -16,16 +18,46 @@ class BuyerHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final services = context.watch<ServiceController>().services;
     final recommendations = services.take(2).toList();
+    final isAuthed = context.watch<AuthController>().isAuthenticated;
 
     return Scaffold(
       appBar: AppBar(
-        leading: const CircleAvatar(child: Icon(Icons.person)),
+        leading: IconButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AuthPage()),
+            );
+          },
+          icon: const CircleAvatar(child: Icon(Icons.person)),
+        ),
         title: const Text('Local Fixers'),
         actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications),
-          ),
+          if (isAuthed)
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(Icons.notifications),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: TextButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AuthPage()),
+                  );
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.navy,
+                ),
+                icon: const Icon(Icons.person_add_alt_1, size: 20),
+                label: const Text(
+                  'Sign Up',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
         ],
       ),
       body: SafeArea(

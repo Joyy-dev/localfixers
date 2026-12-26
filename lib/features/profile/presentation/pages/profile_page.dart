@@ -12,8 +12,22 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final profile =
+    final authUser = context.watch<AuthController>().currentUser;
+    final fallback =
         ProfileRepositoryImpl().getCurrentProfile(isSeller: isSeller);
+
+    final displayName = (authUser != null && authUser.firstName.isNotEmpty)
+        ? authUser.firstName
+        : (authUser != null && authUser.email.isNotEmpty)
+            ? authUser.email
+            : fallback.name;
+    final displayEmail = (authUser != null && authUser.email.isNotEmpty)
+        ? authUser.email
+        : fallback.email;
+    final roleLabel =
+        isSeller ? 'Pro Service Provider' : 'Concierge Member';
+    final initial =
+        displayName.isNotEmpty ? displayName[0].toUpperCase() : '?';
 
     return Scaffold(
       appBar: AppBar(
@@ -38,7 +52,7 @@ class ProfilePage extends StatelessWidget {
                       backgroundColor:
                           isSeller ? AppColors.green : AppColors.navy,
                       child: Text(
-                        profile.name[0],
+                        initial,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 24,
@@ -48,7 +62,7 @@ class ProfilePage extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      profile.name,
+                      displayName,
                       style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -57,7 +71,7 @@ class ProfilePage extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      profile.roleLabel,
+                      roleLabel,
                       style: const TextStyle(
                         color: AppColors.green,
                         fontWeight: FontWeight.w600,
@@ -65,7 +79,7 @@ class ProfilePage extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      profile.email,
+                      displayEmail,
                       style: TextStyle(color: Colors.grey[600]),
                     ),
                   ],

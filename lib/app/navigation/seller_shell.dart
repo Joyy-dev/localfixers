@@ -4,6 +4,7 @@ import 'package:localfixers/features/bookings/presentation/pages/seller_bookings
 import 'package:localfixers/features/chat/domain/entities/conversation.dart';
 import 'package:localfixers/features/chat/presentation/controllers/chat_controller.dart';
 import 'package:localfixers/features/chat/presentation/pages/chat_list_page.dart';
+import 'package:localfixers/features/marketplace/presentation/pages/seller_dashboard_page.dart';
 import 'package:localfixers/features/marketplace/presentation/pages/seller_services_page.dart';
 import 'package:localfixers/features/profile/presentation/pages/profile_page.dart';
 import 'package:provider/provider.dart';
@@ -16,13 +17,24 @@ class SellerShell extends StatefulWidget {
 }
 
 class _SellerShellState extends State<SellerShell> {
-  int _selectedIndex = 1;
+  int _selectedIndex = 0;
 
-  final List<Widget> _screens = const [
-    SellerServicesPage(),
-    SellerBookingsPage(),
-    ChatListPage(role: ChatRole.seller),
-    ProfilePage(isSeller: true),
+  void _selectTab(int index) {
+    if (index >= 0 && index < 5) {
+      setState(() => _selectedIndex = index);
+    }
+  }
+
+  late final List<Widget> _screens = [
+    SellerDashboardPage(
+      onOpenServices: () => _selectTab(1),
+      onOpenBookings: () => _selectTab(2),
+      onOpenChat: () => _selectTab(3),
+    ),
+    const SellerServicesPage(),
+    const SellerBookingsPage(),
+    const ChatListPage(role: ChatRole.seller),
+    const ProfilePage(isSeller: true),
   ];
 
   @override
@@ -39,14 +51,16 @@ class _SellerShellState extends State<SellerShell> {
         selectedItemColor: AppColors.navy,
         selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
         currentIndex: _selectedIndex,
-        onTap: (value) {
-          if (value < _screens.length) {
-            setState(() => _selectedIndex = value);
-          }
-        },
+        onTap: _selectTab,
         items: [
           const BottomNavigationBarItem(
+            icon: Icon(Icons.dashboard_outlined),
+            activeIcon: Icon(Icons.dashboard),
+            label: 'Dashboard',
+          ),
+          const BottomNavigationBarItem(
             icon: Icon(Icons.storefront_outlined),
+            activeIcon: Icon(Icons.storefront),
             label: 'Services',
           ),
           const BottomNavigationBarItem(

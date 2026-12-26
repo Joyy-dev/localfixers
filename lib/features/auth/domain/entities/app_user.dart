@@ -14,4 +14,10 @@ class AppUser {
     required this.phoneNumber,
     required this.role,
   });
+
+  String get firstName {
+    final trimmed = fullName.trim();
+    if (trimmed.isEmpty) return '';
+    return trimmed.split(RegExp(r'\s+')).first;
+  }
 }

@@ -36,8 +36,9 @@ class AuthRepositoryImpl implements AuthRepository {
     final user = credential.user;
     if (user == null) return null;
 
-    final rawRole = await _userRemote.getUserRole(user.uid);
-    final role = UserRoleX.fromString(rawRole);
+    final profile = await _userRemote.getUserProfile(user.uid);
+    final role = profile?.role ??
+        UserRoleX.fromString(await _userRemote.getUserRole(user.uid));
     if (role == null) {
       throw const AuthAppException('User role not found');
     }
@@ -49,9 +50,15 @@ class AuthRepositoryImpl implements AuthRepository {
 
     return AppUser(
       uid: user.uid,
-      fullName: user.displayName ?? '',
-      email: user.email ?? email,
-      phoneNumber: user.phoneNumber ?? '',
+      fullName: (profile != null && profile.fullName.isNotEmpty)
+          ? profile.fullName
+          : (user.displayName ?? ''),
+      email: (profile != null && profile.email.isNotEmpty)
+          ? profile.email
+          : (user.email ?? email),
+      phoneNumber: (profile != null && profile.phoneNumber.isNotEmpty)
+          ? profile.phoneNumber
+          : (user.phoneNumber ?? ''),
       role: role,
     );
   }
@@ -117,11 +124,23 @@ class AuthRepositoryImpl implements AuthRepository {
 
     await _sessionLocal.recordActivity();
     try {
-      final rawRole = await _userRemote.getUserRole(user.uid);
-      return SessionRestoreResult(role: UserRoleX.fromString(rawRole));
+      final profile = await _userRemote.getUserProfile(user.uid);
+      final role = profile?.role ??
+          UserRoleX.fromString(await _userRemote.getUserRole(user.uid));
+      return SessionRestoreResult(role: role, user: profile);
     } catch (_) {
       final cachedRole = await _sessionLocal.getCachedRole();
-      return SessionRestoreResult(role: UserRoleX.fromString(cachedRole));
+      final role = UserRoleX.fromString(cachedRole);
+      final fallbackUser = role == null
+          ? null
+          : AppUser(
+              uid: user.uid,
+              fullName: user.displayName ?? '',
+              email: user.email ?? '',
+              phoneNumber: user.phoneNumber ?? '',
+              role: role,
+            );
+      return SessionRestoreResult(role: role, user: fallbackUser);
     }
   }
 
