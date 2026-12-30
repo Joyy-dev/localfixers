@@ -23,7 +23,7 @@ class RoleSelector extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _RoleTab(
-            title: 'Purchase A Service',
+            title: 'Purchase a Service',
             isSelected: selectedRole == UserRole.buyer,
             onTap: () => onSelected(UserRole.buyer),
           ),
@@ -52,22 +52,24 @@ class _RoleTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: onTap,
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.all(15),
-        backgroundColor: isSelected ? Colors.white : null,
-        shape: BeveledRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+    return Expanded(
+      child: TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          // padding: const EdgeInsets.all(15),
+          backgroundColor: isSelected ? Colors.white : null,
+          shape: BeveledRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
         ),
-      ),
-      child: Text(
-        title,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: isSelected ? Colors.black : Colors.grey,
+        child: Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: isSelected ? Colors.black : Colors.grey,
+          ),
         ),
       ),
     );
